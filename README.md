@@ -33,6 +33,7 @@ The environments add what is needed on top of the library:
 | `default` | NumPy and submitit |
 | `dev` | `default` + Ruff and pre-commit |
 | `examples` | `default` + JupyterLab and Matplotlib, to run the example notebook |
+| `test` | `examples` + pytest, pytest-xdist and the notebook runner |
 
 For a first example, see the [`example`](examples/example.ipynb) notebook, which creates, executes, inspects and extends a study of a damped oscillator. Its study module is [`oscillator_study.py`](examples/oscillator_study.py). To open it:
 ```bash
@@ -44,8 +45,9 @@ pixi run -e examples jupyter lab
 
 Tools run in the pixi environments:
 ```bash
-pixi run -e dev ruff check src examples
-pixi run -e dev ruff format src examples
+pixi run -e dev ruff check src tests examples
+pixi run -e dev ruff format src tests examples
+pixi run -e test pytest -n auto
 pixi run -e dev pre-commit install
 ```
 

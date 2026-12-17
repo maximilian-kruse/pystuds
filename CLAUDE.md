@@ -17,12 +17,16 @@ reporting.
 - NEVER bare `python`/`pip`/`conda`/`uv`; always `pixi run ...`. Ask before adding deps. Never
   hand-edit `pixi.lock`; commit it with `pyproject.toml` (holds all pixi config; no `pixi.toml`).
 - Envs: `default` (numpy, submitit), `dev` (+ruff, pre-commit), `examples` (+jupyterlab,
-  matplotlib). Tools need `-e`:
-  - `pixi run -e dev ruff check src examples` / `ruff format src examples`
+  matplotlib), `test` (`examples` + pytest, pytest-xdist, nbclient). Tools need `-e`:
+  - `pixi run -e dev ruff check src tests examples` / `ruff format src tests examples`
+  - `pixi run -e test pytest [path::test] [-n auto]`
   - `pixi run -e dev pre-commit run --files <files>`
   - `pixi run -e examples jupyter lab` (from `examples/`)
-- There is no test suite yet. Do not write tests unasked; verify changes with small scripts in a
-  temporary directory (never in the repository) and remove them afterwards.
+- Tests (`tests/`): `unit/` mirrors the modules; `integration/` covers studies on disk, real git
+  repositories, a fake SLURM cluster (`FakeAutoExecutor` in `tests/helpers.py`, never a real one),
+  `cloudpickle` transport and the example notebook. Building blocks are in `tests/helpers.py`
+  (toy run type, study-module writers), fixtures only in `conftest.py`. The pinned run ids are
+  deliberate: update them only if a change of the identity is intended. No imports inside tests.
 - Never commit or push unless asked; leave changes unstaged for review.
 
 ## Architecture

@@ -265,7 +265,7 @@ class EditablePackage:
             direct_url = json.loads(text)
             url = urlparse(direct_url["url"])
             editable = direct_url.get("dir_info", {}).get("editable", False)
-        except ValueError, KeyError, AttributeError:
+        except ValueError, KeyError, AttributeError, TypeError:
             return None  # malformed metadata of one package must not stop the collection
         if url.scheme != "file" or not editable:
             return None

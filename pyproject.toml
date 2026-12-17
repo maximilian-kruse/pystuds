@@ -76,9 +76,18 @@ jupyterlab = ">=4.5.0"
 ipykernel = ">=7.0.0"
 matplotlib = ">=3.10.0"
 
+[tool.pixi.feature.test.dependencies]
+pytest = ">=9.1.1"
+pytest-xdist = ">=3.8.0"
+nbclient = ">=0.11.0"
+nbformat = ">=5.11.1"
+
 [tool.pixi.feature.dev.tasks]
-format = "ruff format src examples"
-lint = "ruff check src examples"
+format = "ruff format src tests examples"
+lint = "ruff check src tests examples"
+
+[tool.pixi.feature.test.tasks]
+test = "pytest"
 
 # --- Environments ---------------------------------------------------------------------------------
 
@@ -86,6 +95,7 @@ lint = "ruff check src examples"
 default = { features = [], solve-group = "default" }
 dev = { features = ["dev"], solve-group = "default" }
 examples = { features = ["examples"], solve-group = "default" }
+test = { features = ["examples", "test"], solve-group = "default" }
 
 
 # ==================================================================================================
@@ -109,3 +119,13 @@ select = [
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
+
+
+# ==================================================================================================
+# Pytest
+# ==================================================================================================
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["-v", "--strict-config", "--strict-markers", "--import-mode=importlib"]
