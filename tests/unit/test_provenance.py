@@ -30,7 +30,7 @@ def test_source_directory_of_an_editable_distribution_is_read_from_its_direct_ur
 ) -> None:
     distribution = FakeDistribution("pkg", editable_direct_url(tmp_path / "source"))
 
-    found = EditablePackage._find_source_directory(distribution)  # type: ignore[arg-type]
+    found = EditablePackage._find_source_directory(distribution)
 
     assert found == tmp_path / "source"
 
@@ -40,7 +40,7 @@ def test_source_directory_decodes_percent_escapes_of_the_url(tmp_path: Path) -> 
     source_directory = tmp_path / "with space"
     distribution = FakeDistribution("pkg", editable_direct_url(source_directory))
 
-    found = EditablePackage._find_source_directory(distribution)  # type: ignore[arg-type]
+    found = EditablePackage._find_source_directory(distribution)
 
     assert found == source_directory
 
@@ -64,7 +64,7 @@ def test_source_directory_is_none_for_everything_but_an_editable_local_install(
 ) -> None:
     distribution = FakeDistribution("pkg", direct_url)
 
-    assert EditablePackage._find_source_directory(distribution) is None  # type: ignore[arg-type]
+    assert EditablePackage._find_source_directory(distribution) is None
 
 
 # --------------------------------------------------------------------------------------------------

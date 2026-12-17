@@ -383,7 +383,7 @@ def test_a_lost_job_is_recorded_as_failed_while_the_other_runs_finish(
 
 
 # --------------------------------------------------------------------------------------------------
-def test_a_job_that_raises_after_recording_its_own_end_keeps_its_record(
+def test_a_job_that_raises_after_a_run_recorded_its_end_returns_the_recorded_state(
     project: Project,
     environment: Environment,
     tmp_path: Path,
@@ -397,6 +397,26 @@ def test_a_job_that_raises_after_recording_its_own_end_keeps_its_record(
         make_runs(project, [1.0]), directories, environment
     )
 
-    assert states == [RunState.FAILED]
+    assert states == [RunState.DONE]
     assert directories[0].read_state() is RunState.DONE
     assert directories[0].read_metrics() == {"stored_value": 1.0, "squared": 1.0}
+
+
+# --------------------------------------------------------------------------------------------------
+def test_a_job_that_raises_after_a_run_recorded_its_failure_keeps_the_error_of_the_run(
+    project: Project,
+    environment: Environment,
+    tmp_path: Path,
+    job_dir: Path,
+    fake_cluster: type[helpers.FakeAutoExecutor],
+) -> None:
+    directories = make_directories(tmp_path, 1)
+    fake_cluster.crashing_job_positions = {0}
+
+    states = Executor(SlurmSettings(), job_dir, "study").run(
+        make_runs(project, [-1.0]), directories, environment
+    )
+
+    status = json.loads((directories[0].path / "status.json").read_text())
+    assert states == [RunState.FAILED]
+    assert status["error"] == "ValueError: The value is negative."

@@ -38,14 +38,13 @@ class Project:
             ValueError: If the path is not an existing directory, or an environment file is not
                 given relative to it.
         """
-        resolved = Path(self.path).resolve()
+        resolved = self.path.resolve()
         if not resolved.is_dir():
             raise ValueError(f"The project root must be an existing directory, got {self.path}.")
-        absolute = [str(path) for path in self.environment_files if Path(path).is_absolute()]
+        absolute = [str(path) for path in self.environment_files if path.is_absolute()]
         if absolute:
             raise ValueError(f"Environment files must be relative to the root, got {absolute}.")
         object.__setattr__(self, "path", resolved)
-        object.__setattr__(self, "environment_files", tuple(map(Path, self.environment_files)))
 
     # ----------------------------------------------------------------------------------------------
     def resolve_path(self, path: Path) -> Path:

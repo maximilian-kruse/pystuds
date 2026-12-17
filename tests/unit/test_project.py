@@ -4,6 +4,7 @@ import dataclasses
 from pathlib import Path
 
 import pytest
+from beartype.roar import BeartypeCallHintViolation
 
 from pystuds import Project
 
@@ -34,10 +35,19 @@ def test_project_rejects_absolute_environment_files(tmp_path: Path) -> None:
 
 
 # --------------------------------------------------------------------------------------------------
-def test_project_stores_environment_files_as_a_tuple_of_paths(tmp_path: Path) -> None:
-    project = Project(tmp_path, environment_files=["pixi.lock", "pyproject.toml"])  # type: ignore[arg-type]
+def test_project_keeps_its_environment_files_in_the_given_order(tmp_path: Path) -> None:
+    project = Project(tmp_path, environment_files=(Path("pixi.lock"), Path("pyproject.toml")))
 
     assert project.environment_files == (Path("pixi.lock"), Path("pyproject.toml"))
+
+
+# --------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("environment_files", [["pixi.lock"], "pixi.lock"])
+def test_project_rejects_environment_files_that_are_not_a_tuple_of_paths(
+    tmp_path: Path, environment_files: object
+) -> None:
+    with pytest.raises(BeartypeCallHintViolation):
+        Project(tmp_path, environment_files=environment_files)  # type: ignore[arg-type]
 
 
 # --------------------------------------------------------------------------------------------------

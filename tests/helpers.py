@@ -25,10 +25,12 @@ Classes:
 
 import json
 import logging
+import os
 import subprocess
 import textwrap
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from importlib.metadata import Distribution
 from pathlib import Path
 from typing import Any, ClassVar
 
@@ -161,16 +163,22 @@ def write_study_module(
 
 
 # ==================================================================================================
-class FakeDistribution:
-    """The part of `importlib.metadata.Distribution` that the library reads."""
+class FakeDistribution(Distribution):
+    """An installed distribution with a given name and `direct_url.json`."""
 
     def __init__(self, name: str | None, direct_url: str | None) -> None:
-        self.metadata = {"Name": name}
+        self._name = name
         self._direct_url = direct_url
 
     def read_text(self, filename: str) -> str | None:
-        assert filename == "direct_url.json"
-        return self._direct_url
+        if filename == "direct_url.json":
+            return self._direct_url
+        if filename == "METADATA":
+            return "Version: 1\n" if self._name is None else f"Name: {self._name}\n"
+        return None
+
+    def locate_file(self, path: str | os.PathLike[str]) -> Path:
+        return Path(path)
 
 
 # ==================================================================================================

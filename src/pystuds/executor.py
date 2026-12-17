@@ -228,9 +228,13 @@ class Executor:
                 states.append(job.result())
             except Exception as error:  # the job was lost (killed, timed out), not just failed
                 LOGGER.error(f"Job {job.job_id} failed: {str(error)[:500]}")
-                if directory.read_state().is_active:
-                    # The job died before it could record its end; a run that recorded its own
-                    # failure is not active any more and keeps its record.
-                    directory.record_failure(error, traceback.format_exc())
+                recorded_state = directory.read_state()
+                if recorded_state in (RunState.DONE, RunState.FAILED):
+                    # The run recorded its own end before the job went wrong: the record of the
+                    # run is the truth, and is what is returned.
+                    states.append(recorded_state)
+                    continue
+                # The job died before it could record its end.
+                directory.record_failure(error, traceback.format_exc())
                 states.append(RunState.FAILED)
         return states

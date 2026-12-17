@@ -38,7 +38,14 @@ A run type and its study, in two modules of a project::
 
 Then `Study.create(module_path, PROJECT)` writes the study record, `study.execute_runs()` runs
 what is not done yet, and `study.write_run_table()` summarizes the metrics.
+
+All type hints of the package are enforced at runtime via beartype: an argument or return value
+that violates a hint raises a `beartype.roar.BeartypeCallHintViolation`.
 """
+
+from beartype.claw import beartype_this_package
+
+beartype_this_package()  # before the imports below: it hooks the modules imported afterwards
 
 from pystuds._version import __version__
 from pystuds.config import ConfigCodec, RunConfig, field_outside_identity

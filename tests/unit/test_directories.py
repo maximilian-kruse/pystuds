@@ -44,14 +44,18 @@ def test_write_json_record_replaces_an_existing_record_and_leaves_no_temporary_f
 
 
 # --------------------------------------------------------------------------------------------------
-def test_write_json_record_keeps_the_old_record_if_the_data_cannot_be_written(
-    tmp_path: Path,
+def test_write_json_record_keeps_the_old_record_if_the_replacement_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     path = tmp_path / "record.json"
     directories.write_json_record(path, {"x": 1})
 
-    with pytest.raises(TypeError):
-        directories.write_json_record(path, {"x": object()})
+    def failing_replace(source: object, target: object) -> None:
+        raise OSError("disk error")
+
+    monkeypatch.setattr(os, "replace", failing_replace)
+    with pytest.raises(OSError, match="disk error"):
+        directories.write_json_record(path, {"x": 2})
 
     assert json.loads(path.read_text()) == {"x": 1}
 

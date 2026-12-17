@@ -8,9 +8,11 @@ resources) and the root directory of the study. It resolves into a fixed, ordere
 them (see `directories` for the layout). `Study.create` resolves the module into the run list and
 writes the study record, including the environment. A study outlives the code it was created
 with, so a loaded `Study` is built from this record and not from the module: reading (states, run
-table, plots) works whatever changed since. Executing runs resolves the module again and looks each
-run up by its id, which is the identity of its configuration and of its results. `Study.extend`
-adds runs the module resolves to now that the study does not have, e.g. after a sweep was widened.
+table, plots) works whatever changed since. Executing runs looks each run up by its id, which is the
+identity of its configuration and of its results, among the runs that the module resolved to when
+the `Study` was created or loaded. A `Study` does not notice edits of the module after that: load it
+again (`Study.load`) to work with the edited module. `Study.extend` adds runs the module resolves to
+now that the study does not have, e.g. after a sweep was widened.
 
 Classes:
     ResolvedRun: One run of a resolved study, with its configuration.
@@ -300,12 +302,14 @@ class Study:
     """A study directory together with the study definition it was created from.
 
     The runs are those recorded at creation and extension, not those the module resolves to now (see
-    `execute_runs` and `extend`).
+    `execute_runs` and `extend`). The setup is read from the module once, when the study is created
+    or loaded; to pick up later edits of the module, load the study again.
 
     Attributes:
         project (Project): The project the study belongs to.
         directory (StudyDirectory): The directory of the study.
-        setup (StudySetup): The study as defined by its module.
+        setup (StudySetup): The study as defined by its module when the `Study` was created or
+            loaded.
         runs (list[RecordedRun]): The runs of the study as recorded.
     """
 
@@ -395,13 +399,13 @@ class Study:
 
     # ----------------------------------------------------------------------------------------------
     def extend(self) -> list[RecordedRun]:
-        """Add the runs the study module resolves to now that the study does not have yet.
+        """Add the runs the setup of this study resolves to that the study does not have yet.
 
         This is how a study grows, e.g. after a value is added to a sweep. Runs are added by id: a
         run keeps its identity, its results and its index, and the new ones get the next indices,
         whatever their position in the resolved list. Runs of the study that the module no longer
         resolves to stay in the study; they cannot be executed (see `execute_runs`). The record
-        keeps the description, sweep and base configuration of the module as it is now, and notes
+        keeps the description, sweep and base configuration of the setup as it is now, and notes
         the extension. The environment recorded at creation stays; every run records its own.
 
         Returns:
@@ -469,7 +473,7 @@ class Study:
 
         Raises:
             ValueError: If an index is out of range, or if a run to execute is not among the runs
-                the module resolves to now (the module or the configuration classes changed). The
+                the setup resolves to now (the module or the configuration classes changed). The
                 run id is the identity of its results, so a run executes with exactly the
                 configuration that has its id, however the rest of the module changed. Runs the
                 module resolves to that are not in the study are not executed; see `extend`.

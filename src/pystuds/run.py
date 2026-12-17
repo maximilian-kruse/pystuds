@@ -16,7 +16,7 @@ import sys
 import time
 import traceback
 from abc import ABC, abstractmethod
-from collections.abc import Generator
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
@@ -270,8 +270,11 @@ class Run[ConfigT: RunConfig](ABC):
 
     # ----------------------------------------------------------------------------------------------
     @staticmethod
-    def _as_plain_metrics(metrics: Metrics) -> Metrics:
+    def _as_plain_metrics(metrics: Mapping[str, object]) -> Metrics:
         """The metrics with numpy scalars converted to Python scalars.
+
+        The values come from the code of the run, which is not checked against its type hints, and
+        may be numpy scalars, so they are validated here and the parameter is not typed `Metrics`.
 
         Raises:
             TypeError: If a metric is not a scalar number, boolean or string, so that a bad metric

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from pystuds import Axis, Product, Project, SlurmSettings, StudySetup, Zip
+from pystuds import Axis, Product, Project, RunConfig, SlurmSettings, StudySetup, Zip
 from tests.helpers import GridConfig, ToyConfig, ToyRun, write_study_module
 
 
@@ -39,12 +39,16 @@ def test_setup_rejects_names_that_are_not_safe_directory_names(name: str) -> Non
 # --------------------------------------------------------------------------------------------------
 def test_setup_requires_a_base_configuration_of_the_type_of_the_run(project: Project) -> None:
     @dataclasses.dataclass(frozen=True)
-    class UnrelatedConfig(ToyConfig):
+    class DerivedConfig(ToyConfig):
         pass
 
-    assert make_setup(base=UnrelatedConfig()).base == UnrelatedConfig()
-    with pytest.raises(TypeError, match="needs a ToyConfig as base, got str"):
-        make_setup(base="not a configuration")
+    @dataclasses.dataclass(frozen=True)
+    class UnrelatedConfig(RunConfig):
+        pass
+
+    assert make_setup(base=DerivedConfig()).base == DerivedConfig()
+    with pytest.raises(TypeError, match="needs a ToyConfig as base, got UnrelatedConfig"):
+        make_setup(base=UnrelatedConfig())
 
 
 # --------------------------------------------------------------------------------------------------

@@ -239,9 +239,9 @@ class EditablePackage:
         Returns:
             dict[str, Self]: The packages by name, sorted.
         """
-        packages: dict[str, Self] = {}
+        packages: dict[str, EditablePackage] = {}
         for distribution in importlib_metadata.distributions():
-            name = distribution.metadata["Name"]
+            name = distribution.metadata.get("Name")
             source_directory = cls._find_source_directory(distribution)
             if (
                 name is not None

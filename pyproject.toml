@@ -61,6 +61,7 @@ platforms = ["linux-64"]
 python = ">=3.14"
 numpy = ">=2.5.3"
 submitit = ">=1.5.4"
+beartype = ">=0.22.9"
 
 [tool.pixi.pypi-dependencies]
 pystuds = { path = ".", editable = true }
@@ -116,6 +117,10 @@ select = [
   "SIM",    # flake8-simplify
   "TID252", # flake8-tidy-imports: relative imports
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# The beartype hook must be installed before the modules of the package are imported.
+"src/pystuds/__init__.py" = ["E402"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
