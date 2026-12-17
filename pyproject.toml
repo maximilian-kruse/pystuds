@@ -1,0 +1,104 @@
+# ==================================================================================================
+# Build System
+# ==================================================================================================
+
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+
+# ==================================================================================================
+# Project Metadata
+# ==================================================================================================
+
+[project]
+name = "pystuds"
+dynamic = ["version"]
+description = "Small library for scientific simulation studies in python"
+authors = [{ name = "Maximilian Kruse", email = "maxkruse1604@gmail.com" }]
+maintainers = [{ name = "Maximilian Kruse", email = "maxkruse1604@gmail.com" }]
+requires-python = ">=3.14"
+readme = "README.md"
+license = { text = "MIT" }
+keywords = ["simulation studies", "reproducibility", "parameter sweeps", "provenance"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.14",
+]
+dependencies = []
+
+
+# ==================================================================================================
+# Hatch (Build & Versioning)
+# ==================================================================================================
+
+[tool.hatch.version]
+source = "vcs"
+raw-options = { fallback_version = "0.0.0" }
+
+[tool.hatch.build.hooks.vcs]
+version-file = "src/pystuds/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pystuds"]
+
+
+# ==================================================================================================
+# Pixi (Environment Management)
+# ==================================================================================================
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+# --- Base dependencies ----------------------------------------------------------------------------
+
+[tool.pixi.dependencies]
+python = ">=3.14"
+numpy = ">=2.5.3"
+submitit = ">=1.5.4"
+
+[tool.pixi.pypi-dependencies]
+pystuds = { path = ".", editable = true }
+
+# --- Features -------------------------------------------------------------------------------------
+
+[tool.pixi.feature.dev.dependencies]
+ruff = ">=0.17.7"
+
+[tool.pixi.feature.dev.tasks]
+format = "ruff format src"
+lint = "ruff check src"
+
+# --- Environments ---------------------------------------------------------------------------------
+
+[tool.pixi.environments]
+default = { features = [], solve-group = "default" }
+dev = { features = ["dev"], solve-group = "default" }
+
+
+# ==================================================================================================
+# Ruff (Linting & Formatting)
+# ==================================================================================================
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+  "E",      # pycodestyle errors
+  "W",      # pycodestyle warnings
+  "F",      # Pyflakes
+  "I",      # isort
+  "UP",     # pyupgrade
+  "B",      # flake8-bugbear
+  "SIM",    # flake8-simplify
+  "TID252", # flake8-tidy-imports: relative imports
+]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
