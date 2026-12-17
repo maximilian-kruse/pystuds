@@ -70,6 +70,11 @@ pystuds = { path = ".", editable = true }
 [tool.pixi.feature.dev.dependencies]
 ruff = ">=0.17.7"
 
+[tool.pixi.feature.examples.dependencies]
+jupyterlab = ">=4.5.0"
+ipykernel = ">=7.0.0"
+matplotlib = ">=3.10.0"
+
 [tool.pixi.feature.dev.tasks]
 format = "ruff format src"
 lint = "ruff check src"
@@ -79,6 +84,7 @@ lint = "ruff check src"
 [tool.pixi.environments]
 default = { features = [], solve-group = "default" }
 dev = { features = ["dev"], solve-group = "default" }
+examples = { features = ["examples"], solve-group = "default" }
 
 
 # ==================================================================================================
