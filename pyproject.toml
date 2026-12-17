@@ -69,6 +69,7 @@ pystuds = { path = ".", editable = true }
 
 [tool.pixi.feature.dev.dependencies]
 ruff = ">=0.17.7"
+pre-commit = ">=4.6.2"
 
 [tool.pixi.feature.examples.dependencies]
 jupyterlab = ">=4.5.0"
@@ -76,8 +77,8 @@ ipykernel = ">=7.0.0"
 matplotlib = ">=3.10.0"
 
 [tool.pixi.feature.dev.tasks]
-format = "ruff format src"
-lint = "ruff check src"
+format = "ruff format src examples"
+lint = "ruff check src examples"
 
 # --- Environments ---------------------------------------------------------------------------------
 
