@@ -151,7 +151,7 @@ class StudySetup:
     # ----------------------------------------------------------------------------------------------
     @property
     def run_type_path(self) -> str:
-        """The run type as `module:Class`."""
+        """The run type as ``module:Class``."""
         return f"{self.run_type.__module__}:{self.run_type.__qualname__}"
 
     # ----------------------------------------------------------------------------------------------

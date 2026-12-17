@@ -14,11 +14,14 @@ pystuds is a small Python library for simulation studies: many runs of one compu
 - **Local or SLURM execution** (`SlurmSettings`): runs execute in the current process, or as a SLURM job array through [submitit](https://github.com/facebookincubator/submitit). Cluster specifics, such as modules or environment variables, are settings and not part of the library.
 - **Provenance**: every study and run records the Python version, the git commit and uncommitted changes of the project and of its editable dependencies, the hashes of its lock files and input files, and the machine. The files behind the hashes are archived with the study.
 - **Failure handling**: a failed run is recorded with its traceback and does not stop the study; a run that is killed stays visibly unfinished and can be restarted.
-- **Runtime type checking**: all type hints of the package are enforced through [beartype](https://beartype.readthedocs.io).
 - **Few dependencies**: NumPy, submitit and beartype.
 
 > [!NOTE]
 > pystuds requires Python 3.14 or newer. It does not know your package manager: the files that specify your environment (a lock file, for instance) are given to the `Project` explicitly.
+
+## Documentation
+
+The [documentation](https://maximilian-kruse.github.io/pystuds) has a tutorial, guides on the concepts, studies, execution and provenance, and the API reference. Build it locally with `pixi run -e docs docs`.
 
 ## Getting Started
 
@@ -35,6 +38,7 @@ The environments add what is needed on top of the library:
 | `default` | NumPy, submitit and beartype |
 | `dev` | `default` + Ruff and pre-commit |
 | `examples` | `default` + JupyterLab and Matplotlib, to run the example notebook |
+| `docs` | `examples` + Sphinx and its extensions, to build the documentation |
 | `test` | `examples` + pytest, pytest-xdist and the notebook runner |
 
 For a first example, see the [`example`](examples/example.ipynb) notebook, which creates, executes, inspects and extends a study of a damped oscillator. Its study module is [`oscillator_study.py`](examples/oscillator_study.py). To open it:
@@ -50,6 +54,7 @@ Tools run in the pixi environments:
 pixi run -e dev ruff check src tests examples
 pixi run -e dev ruff format src tests examples
 pixi run -e test pytest -n auto
+pixi run -e docs docs
 pixi run -e dev pre-commit install
 ```
 

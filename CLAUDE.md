@@ -17,9 +17,13 @@ reporting.
 - NEVER bare `python`/`pip`/`conda`/`uv`; always `pixi run ...`. Ask before adding deps. Never
   hand-edit `pixi.lock`; commit it with `pyproject.toml` (holds all pixi config; no `pixi.toml`).
 - Envs: `default` (numpy, submitit, beartype), `dev` (+ruff, pre-commit), `examples` (+jupyterlab,
-  matplotlib), `test` (`examples` + pytest, pytest-xdist, nbclient). Tools need `-e`:
+  matplotlib), `docs` (`examples` + Sphinx, pydata theme, myst-nb), `test` (`examples` + pytest,
+  pytest-xdist, nbclient). Tools need `-e`:
   - `pixi run -e dev ruff check src tests examples` / `ruff format src tests examples`
   - `pixi run -e test pytest [path::test] [-n auto]`
+  - `pixi run -e docs docs` builds the Sphinx docs with `-W` (warnings are errors); `docs/api/generated`
+    and `docs/tutorials` (a copy of `examples/`) are generated and git-ignored. Docstrings are RST for
+    Sphinx: no markdown fences, no inline literals across a line break, double backticks for `a:b`.
   - `pixi run -e dev pre-commit run --files <files>`
   - `pixi run -e examples jupyter lab` (from `examples/`)
 - Tests (`tests/`): `unit/` mirrors the modules; `integration/` covers studies on disk, real git

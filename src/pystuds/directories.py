@@ -1,14 +1,14 @@
 """The directories of runs and studies on disk, and the state of a run.
 
-```
-<study root>/                 StudyDirectory
-  study/       study.json, environment.json,
-               environment/ (the archived files that specify the environment, source.patch)
-  runs/<id>/                  RunDirectory: config.json, metadata.json, status.json, run.log,
-                              metrics.json, results/ (the files of the run), plots/
-  summary/     written by `Study.write_run_table`
-  jobs/        submitit job folders and logs
-```
+::
+
+    <study root>/                 StudyDirectory
+      study/       study.json, environment.json,
+                   environment/ (the archived files that specify the environment, source.patch)
+      runs/<id>/                  RunDirectory: config.json, metadata.json, status.json, run.log,
+                                  metrics.json, results/ (the files of the run), plots/
+      summary/     written by `Study.write_run_table`
+      jobs/        submitit job folders and logs
 
 A run that was never submitted or started has no directory and counts as pending.
 

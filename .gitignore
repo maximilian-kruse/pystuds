@@ -227,3 +227,5 @@ src/pystuds/_version.py
 
 # Output of the example studies
 examples/working_data/
+docs/api/generated/
+docs/tutorials/

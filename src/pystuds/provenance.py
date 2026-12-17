@@ -314,9 +314,9 @@ class Environment:
                 the one stored in the study description.
 
         Returns:
-            list[str]: One line per differing entry, by dotted path, e.g. `git.commit: recorded
-                'abc', now 'def'`; empty if the environments agree. An entry present in only one
-                of them counts as `None` in the other.
+            list[str]: One line per differing entry, by dotted path, e.g.
+                ``git.commit: recorded 'abc', now 'def'``; empty if the environments agree. An
+                entry present in only one of them counts as `None` in the other.
         """
         before = self._flatten_dict(recorded)
         now = self._flatten_dict(asdict(self))
