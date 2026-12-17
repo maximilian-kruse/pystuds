@@ -3,8 +3,8 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 # pystuds
-Small library for reproducible simulation studies (Python ≥3.14; only NumPy and submitit as
-dependencies). A **run** is a pure function of one frozen configuration; a **study** is a fixed
+Small library for reproducible simulation studies (Python ≥3.14; only NumPy, submitit and beartype
+as dependencies). A **run** is a pure function of one frozen configuration; a **study** is a fixed
 list of runs from a base configuration and a sweep, executed in-process or as a SLURM job array,
 with a provenance record. Extracted from the generic run/study code of `bayes-cep`, which will
 consume it.
@@ -16,7 +16,7 @@ reporting.
 ## Environment (pixi)
 - NEVER bare `python`/`pip`/`conda`/`uv`; always `pixi run ...`. Ask before adding deps. Never
   hand-edit `pixi.lock`; commit it with `pyproject.toml` (holds all pixi config; no `pixi.toml`).
-- Envs: `default` (numpy, submitit), `dev` (+ruff, pre-commit), `examples` (+jupyterlab,
+- Envs: `default` (numpy, submitit, beartype), `dev` (+ruff, pre-commit), `examples` (+jupyterlab,
   matplotlib), `test` (`examples` + pytest, pytest-xdist, nbclient). Tools need `-e`:
   - `pixi run -e dev ruff check src tests examples` / `ruff format src tests examples`
   - `pixi run -e test pytest [path::test] [-n auto]`
@@ -75,7 +75,10 @@ are committed without outputs (`nbstripout`).
 ## Design
 - Priorities: correctness and reproducibility > clear APIs > convenience.
 - Explicit over clever; composition over inheritance; frozen dataclasses for settings and records.
-- Validate once at the public API (`ValueError`/`TypeError` with the offending value).
+- Validate once at the public API (`ValueError`/`TypeError` with the offending value). Type hints
+  are enforced at runtime by `beartype_this_package()` in `__init__.py`, which must run before the
+  modules are imported; so annotate precisely, and annotate a parameter that receives unchecked user
+  data (the values of a run's metrics) as `object`. beartype checks one random item of a container.
 - Messages go through `logging`; the application configures it.
 - Breaking the public API is fine if it makes the library simpler.
 
