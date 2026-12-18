@@ -23,6 +23,7 @@ import math
 from dataclasses import MISSING, dataclass, field, fields, is_dataclass, replace
 from enum import Enum
 from functools import cache, cached_property
+from numbers import Real
 from pathlib import Path
 from typing import Any, Literal, Self, Union, get_args, get_origin, get_type_hints
 
@@ -95,7 +96,8 @@ class ConfigCodec:
     that holds it. The two are inverse for everything a configuration may contain: dataclasses,
     paths, enums, finite numbers, strings, `None`, and tuples, lists and string-keyed dicts of
     these, annotated as exactly `tuple`, `list` and `dict` (not `Sequence` or `Mapping`). Numbers
-    are coerced to the annotated type on decoding (an `int` in a `float` field becomes a `float`).
+    are coerced to the annotated type on decoding (an `int` in a `float` field becomes a `float`); a
+    field annotated `numbers.Real` keeps the `int` or `float` it was encoded from.
     """
 
     @classmethod
@@ -236,6 +238,12 @@ class ConfigCodec:
             ):
                 return float(value)
             if annotation in (int, str, bool) and type(value) is annotation:
+                return value
+            if (
+                annotation is Real
+                and isinstance(value, int | float)
+                and not isinstance(value, bool)
+            ):
                 return value
         raise TypeError(f"Cannot decode {value!r} as {annotation}.")
 

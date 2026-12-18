@@ -4,6 +4,7 @@ import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import Enum
+from numbers import Real
 from pathlib import Path
 from typing import Any, Literal
 
@@ -139,6 +140,21 @@ def test_decode_coerces_integers_into_float_fields() -> None:
 
     assert decoded == 3.0
     assert type(decoded) is float
+
+
+# --------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("value", [3, 1.5])
+def test_decode_keeps_numbers_of_real_fields_unchanged(value: float) -> None:
+    decoded = ConfigCodec.decode(value, Real)
+
+    assert decoded == value
+    assert type(decoded) is type(value)
+
+
+# --------------------------------------------------------------------------------------------------
+def test_decode_rejects_booleans_for_real_fields() -> None:
+    with pytest.raises(TypeError):
+        ConfigCodec.decode(True, Real)
 
 
 # --------------------------------------------------------------------------------------------------
